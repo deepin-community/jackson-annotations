@@ -11,6 +11,11 @@ NOTE: Annotations module will never contain changes in patch versions,
 === Releases ===
 ------------------------------------------------------------------------
 
+2.14.0 (05-Nov-2022)
+
+#204: Allow explicit `JsonSubTypes` repeated names check
+ (contributed by Igor S)
+
 2.13.0 (30-Sep-2021)
 
 - Add `mvnw` wrapper
