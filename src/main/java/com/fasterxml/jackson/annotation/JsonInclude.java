@@ -33,7 +33,7 @@ import java.lang.annotation.Target;
  *   public Map&lt;String,String&gt; entries;
  *}
  *</pre>
- * Similarly you could Maps that only contain
+ * Similarly you could exclude <code>Map</code>s that only contain
  * "empty" elements, or "non-default" values (see {@link Include#NON_EMPTY} and
  * {@link Include#NON_DEFAULT} for more details).
  *<p>
@@ -70,9 +70,14 @@ public @interface JsonInclude
     /**
      * Specifies type of "Filter Object" to use in case
      * {@link #value} is {@link JsonInclude.Include#CUSTOM}:
-     * if so, an instance is created by calling <code>HandlerInstantiator</code>
-     * (of <code>ObjectMapper</code>), which by default simply calls
+     * if so, an instance is created by calling {@code HandlerInstantiator}
+     * (of  {@code ObjectMapper}), which by default simply calls
      * zero-argument constructor of the Filter Class.
+     *<p>
+     * Whether value if is to be included or not is determined by calling
+     * Filter's {@code equals(value)} method: if it returns {@code true}
+     * value is NOT included (it is "filtered out"); if {@code false} value
+     * IS included ("not filtered out").
      *
      * @since 2.9
      */
@@ -81,18 +86,23 @@ public @interface JsonInclude
     /**
      * Specifies type of "Filter Object" to use in case
      * {@link #content} is {@link JsonInclude.Include#CUSTOM}:
-     * if so, an instance is created by calling <code>HandlerInstantiator</code>
-     * (of <code>ObjectMapper</code>), which by default simply calls
+     * if so, an instance is created by calling  {@code HandlerInstantiator}
+     * (of  {@code ObjectMapper}), which by default simply calls
      * zero-argument constructor of the Filter Class.
+     *<p>
+     * Whether content value if is to be included or not is determined by calling
+     * Filter's {@code equals(value)} method: if it returns {@code true}
+     * content value is NOT included (it is "filtered out"); if {@code false} content value
+     * IS included ("not filtered out").
      *
      * @since 2.9
      */
     public Class<?> contentFilter() default Void.class;
-    
+
     /*
-    /**********************************************************
+    /**********************************************************************
     /* Value enumerations
-    /**********************************************************
+    /**********************************************************************
      */
 
     /**
@@ -200,18 +210,23 @@ public @interface JsonInclude
         NON_DEFAULT,
 
         /**
-         * Value that indicates that separate `filter` Object (specified by
+         * Value that indicates that separate {@code filter} Object (specified by
          * {@link JsonInclude#valueFilter} for value itself, and/or
          * {@link JsonInclude#contentFilter} for contents of structured types)
          * is to be used for determining inclusion criteria.
-         * Filter object's <code>equals()</code> method is called with value
-         * to serialize; if it returns <code>true</code> value is <b>excluded</b>
-         * (that is, filtered out); if <code>false</code> value is <b>included</b>.
+         * Filter object's {@code equals(value)} method is called with value
+         * to serialize; if it returns {@code true} value is <b>excluded</b>
+         * (that is, filtered out); if {@code false} value is <b>included</b>.
+         *<p>
+         * NOTE: the filter will be called for each non-{@code null} value,
+         * but handling of {@code null} value differs: up to Jackson 2.13, call
+         * was only made once, but with 2.14 and later filter will be called
+         * once for each {@code null} value too.
          *
          * @since 2.9
          */
         CUSTOM,
-        
+
         /**
          * Pseudo-value used to indicate that the higher-level defaults make
          * sense, to avoid overriding inclusion value. For example, if returned
@@ -222,14 +237,13 @@ public @interface JsonInclude
          * @since 2.6
          */
         USE_DEFAULTS
-        
         ;
     }
 
     /*
-    /**********************************************************
+    /**********************************************************************
     /* Value class used to enclose information
-    /**********************************************************
+    /**********************************************************************
      */
 
     /**
